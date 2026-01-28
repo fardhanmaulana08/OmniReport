@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniReport - Future of Citizen Reporting</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #0062ff;
+            --accent-cyan: #00f2ff;
+            --deep-navy: #020617;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--deep-navy);
+            color: white;
+            overflow-x: hidden;
+            padding-bottom: 120px;
+        }
+
+        /* --- DYNAMIC MESH BACKGROUND --- */
+        .mesh-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; opacity: 0.5;
+        }
+        .mesh-ball {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            animation: move 25s infinite alternate ease-in-out;
+            will-change: transform;
+        }
+        .ball-1 { width: 450px; height: 450px; background: rgba(0, 98, 255, 0.25); top: -10%; left: -5%; }
+        .ball-2 { width: 600px; height: 600px; background: rgba(0, 242, 255, 0.12); bottom: -10%; right: -5%; animation-delay: -7s; }
+
+        @keyframes move { from { transform: translate(0,0) rotate(0deg); } to { transform: translate(60px, 120px) rotate(30deg); } }
+
+        /* --- GLASS NAVBAR --- */
+        .gov-navbar {
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+            z-index: 1000;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            padding: 100px 0 140px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            color: var(--accent-cyan);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            display: inline-flex; align-items: center; gap: 10px;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.05);
+        }
+
+        .hero-title {
+            font-weight: 800;
+            font-size: clamp(2.8rem, 9vw, 5.5rem);
+            letter-spacing: -3px;
+            line-height: 0.9;
+            margin: 30px 0;
+            background: linear-gradient(180deg, #fff 40%, rgba(255,255,255,0.5) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- BENTO GRID --- */
+        .categories-grid { margin-top: -80px; position: relative; z-index: 10; }
+
+        .bento-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 28px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 100%;
+            display: flex; flex-direction: column;
+            text-decoration: none; color: white;
+            position: relative; overflow: hidden;
+        }
+
+        .bento-card::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+
+        .bento-card:hover {
+            border-color: rgba(0, 242, 255, 0.5);
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .bento-card:hover::after { opacity: 1; }
+
+        .icon-wrapper {
+            width: 54px; height: 54px;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+            font-size: 22px;
+            transition: transform 0.3s ease;
+        }
+
+        .bento-card:hover .icon-wrapper { transform: scale(1.1) rotate(-5deg); }
+
+        /* Kategori Colors */
+        .card-infra .icon-wrapper { background: linear-gradient(135deg, #0062ff, #00f2ff); }
+        .card-light .icon-wrapper { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .card-waste .icon-wrapper { background: linear-gradient(135deg, #10b981, #34d399); }
+        .card-safe .icon-wrapper { background: linear-gradient(135deg, #f43f5e, #fb7185); }
+        .card-health .icon-wrapper { background: linear-gradient(135deg, #ec4899, #f472b6); }
+        .card-trans .icon-wrapper { background: linear-gradient(135deg, #6366f1, #818cf8); }
+        .card-nature .icon-wrapper { background: linear-gradient(135deg, #22c55e, #4ade80); }
+        .card-social .icon-wrapper { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+
+        .bento-card h6 { font-weight: 700; font-size: 1.15rem; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .bento-card p { font-size: 0.85rem; color: #94a3b8; line-height: 1.6; margin: 0; }
+
+        /* --- FLOATING STATS --- */
+        .floating-stat {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 12px 20px;
+            border-radius: 20px;
+            display: flex; align-items: center; gap: 15px;
+            transition: 0.3s;
+        }
+        .floating-stat:hover { background: rgba(15, 23, 42, 0.8); transform: scale(1.05); }
+        .floating-stat i { color: var(--accent-cyan); }
+        .floating-stat strong { font-size: 1.2rem; display: block; font-weight: 800; }
+        .floating-stat span { font-size: 0.65rem; color: #64748b; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+
+        /* --- DOCK --- */
+        .dock-container {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 420px; z-index: 2000;
+        }
+        .dock {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(25px);
+            padding: 10px 15px; border-radius: 24px;
+            display: flex; justify-content: space-around;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .dock-item {
+            color: #64748b; text-decoration: none;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 8px 12px; border-radius: 16px; transition: 0.3s;
+        }
+        .dock-item:hover { color: #cbd5e1; background: rgba(255,255,255,0.05); }
+        .dock-item.active { color: white; background: rgba(0, 98, 255, 0.15); }
+        .dock-item.active i { color: var(--primary-blue); filter: drop-shadow(0 0 10px var(--primary-blue)); }
+        .dock-item span { font-size: 9px; font-weight: 700; text-transform: uppercase; }
+
+        @media (max-width: 576px) {
+            .hero-section { padding: 60px 0 100px; }
+            .hero-title { margin: 20px 0; }
+            .categories-grid { margin-top: -60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mesh-container">
+        <div class="mesh-ball ball-1"></div>
+        <div class="mesh-ball ball-2"></div>
+    </div>
+
+    <nav class="gov-navbar sticky-top">
+        <div class="container d-flex justify-content-between align-items-center px-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary p-2 rounded-3 shadow-lg" style="background: linear-gradient(135deg, #0062ff, #003db3) !important;">
+                    <i data-lucide="shield-check" class="text-white" size="22"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-800" style="letter-spacing: -1.5px; font-size: 1.4rem;">OMNI<span style="color: var(--accent-cyan)">HUB</span></h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="live-dot"></div>
+                        <span style="font-size: 0.65rem; font-weight: 800; color: #94a3b8; letter-spacing: 0.5px;">SECURE NODE ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-none d-md-block">
+                <span class="badge bg-dark border border-secondary rounded-pill px-3 py-2" style="font-size: 0.7rem;">
+                    <i data-lucide="clock" size="12" class="me-1"></i> Sistem Normal
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <div class="container px-4">
+            <div class="animate__animated animate__fadeIn">
+                <div class="hero-badge mb-4">
+                    <i data-lucide="zap" size="14"></i> INFRASTRUCTURE REPORTING 2026
+                </div>
+                <h1 class="hero-title">Ubah Aspirasi<br>Menjadi <span style="color: var(--primary-blue)">Solusi.</span></h1>
+                <p class="mx-auto mb-5 text-secondary" style="max-width: 550px; font-size: 1.05rem; line-height: 1.6;">
+                    Laporkan kendala fasilitas kota dalam hitungan detik.
+                    Didukung enkripsi data dan pelacakan status laporan secara real-time.
+                </p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-3 mt-4 animate__animated animate__fadeInUp">
+                    <div class="floating-stat">
+                        <i data-lucide="check-circle" size="24"></i>
+                        <div>
+                            <span>Selesai</span>
+                            <strong>{{ total_laporan }}</strong>
+                        </div>
+                    </div>
+                    <div class="floating-stat">
+                        <i data-lucide="activity" size="24"></i>
+                        <div>
+                            <span>Respon</span>
+                            <strong>14 mnt</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container categories-grid px-4">
+        <div class="row g-3 g-lg-4">
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Fasilitas" class="bento-card card-infra animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+                    <div class="icon-wrapper"><i data-lucide="hard-hat"></i></div>
+                    <h6>Infrastruktur</h6>
+                    <p class="d-none d-sm-block">Kerusakan jalan & trotoar.</p>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Penerangan" class="bento-card card-light animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                    <div class="icon-wrapper"><i data-lucide="zap"></i></div>
+                    <h6>Energi</h6>
+                    <p class="d-none d-sm-block">Lampu jalan & kelistrikan.</p>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Sanitasi" class="bento-card card-waste animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+                    <div class="icon-wrapper"><i data-lucide="droplets"></i></div>
+                    <h6>Sanitasi</h6>
+                    <p class="d-none d-sm-block">Drainase & kebersihan air.</p>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Keamanan" class="bento-card card-safe animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="icon-wrapper"><i data-lucide="shield-alert"></i></div>
+                    <h6>Keamanan</h6>
+                    <p class="d-none d-sm-block">Ketertiban lingkungan.</p>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Kesehatan" class="bento-card card-health animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+                    <div class="icon-wrapper"><i data-lucide="heart-pulse"></i></div>
+                    <h6>Kesehatan</h6>
+                    <p class="d-none d-sm-block">Layanan medis & puskesmas.</p>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Transportasi" class="bento-card card-trans animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
+                    <div class="icon-wrapper"><i data-lucide="bus"></i></div>
+                    <h6>Transportasi</h6>
+                    <p class="d-none d-sm-block">Fasilitas umum & bus.</p>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Lingkungan" class="bento-card card-nature animate__animated animate__fadeInUp" style="animation-delay: 0.7s;">
+                    <div class="icon-wrapper"><i data-lucide="leaf"></i></div>
+                    <h6>Lingkungan</h6>
+                    <p class="d-none d-sm-block">Polusi & taman kota.</p>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ url_for('laporan') }}?cat=Sosial" class="bento-card card-social animate__animated animate__fadeInUp" style="animation-delay: 0.8s;">
+                    <div class="icon-wrapper"><i data-lucide="users"></i></div>
+                    <h6>Sosial</h6>
+                    <p class="d-none d-sm-block">Bantuan & isu publik.</p>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <div class="dock-container">
+        <nav class="dock">
+            <a href="{{ url_for('beranda') }}" class="dock-item active">
+                <i data-lucide="layout-dashboard" size="20"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ url_for('laporan') }}" class="dock-item">
+                <i data-lucide="plus-circle" size="20"></i>
+                <span>Lapor</span>
+            </a>
+            <a href="{{ url_for('statistik') }}" class="dock-item">
+                <i data-lucide="line-chart" size="20"></i>
+                <span>Data</span>
+            </a>
+            <a href="{{ url_for('login') }}" class="dock-item">
+                <i data-lucide="shield-user" size="20"></i>
+                <span>Admin</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Parallax effect for cards
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+
+                card.style.transform = `perspective(1000px) translateY(-5px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) translateY(0) rotateX(0deg) rotateY(0deg)`;
+            });
+        });
+    </script>
+</body>
+</html>

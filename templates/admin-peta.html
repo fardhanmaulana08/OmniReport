@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniMap V2 - Geospatial Intelligence</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+:root {
+    --primary-blue: #0062ff;
+    --accent-cyan: #00f2ff;
+    --deep-navy: #020617;
+    /* Ubah bagian ini: Gunakan warna biru gelap solid seperti di gambar */
+    --glass-card: #0a0f1d;
+    --glass-bg: #0a0f1d;
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --danger-red: #ff3e3e;
+    --success-green: #00ffaa;
+}
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--deep-navy); margin: 0; overflow: hidden; }
+
+        /* --- HYPER-CYBER BACKGROUND --- */
+        .grid-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px; z-index: -1; pointer-events: none;
+        }
+
+        #map { height: 100vh; width: 100%; z-index: 1; background: #000; transition: filter 0.5s ease; filter: brightness(0.8) contrast(1.2); }
+
+        /* --- UI OVERLAY --- */
+        .ui-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; }
+        .ui-overlay > * { pointer-events: auto; }
+
+        .map-scanline {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 98, 255, 0.02) 50%),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.01), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.01));
+            background-size: 100% 4px, 3px 100%; pointer-events: none; z-index: 999;
+        }
+
+        .map-header {
+            position: absolute; top: 20px; left: 20px; right: 20px;
+            background: var(--glass-bg); backdrop-filter: blur(25px);
+            padding: 18px 25px; border-radius: 24px; border: 1px solid var(--glass-border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .status-pill-live {
+            background: rgba(0, 242, 255, 0.1); color: var(--accent-cyan);
+            padding: 6px 14px; border-radius: 12px; font-size: 10px;
+            font-family: 'JetBrains Mono', monospace; font-weight: 700;
+            display: flex; align-items: center; gap: 8px; border: 1px solid rgba(0, 242, 255, 0.2);
+        }
+
+        /* --- CONTROLS --- */
+        .layer-control {
+            position: absolute; top: 110px; left: 20px;
+            background: var(--glass-bg); padding: 10px; border-radius: 20px;
+            border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 8px;
+        }
+        .btn-layer {
+            width: 46px; height: 46px; border-radius: 14px; border: 1px solid transparent;
+            background: rgba(255,255,255,0.05); color: #64748b; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-layer.active {
+            background: var(--primary-blue); color: white;
+            box-shadow: 0 0 15px rgba(0, 98, 255, 0.5); border-color: var(--accent-cyan);
+        }
+
+        .map-legend {
+            position: absolute; top: 110px; right: 20px;
+            background: var(--glass-bg); padding: 20px; border-radius: 25px;
+            border: 1px solid var(--glass-border); min-width: 160px;
+        }
+
+        .action-stack { position: absolute; bottom: 120px; right: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .btn-action {
+            width: 54px; height: 54px; border-radius: 18px; border: 1px solid var(--glass-border);
+            background: var(--glass-bg); color: white; display: flex; align-items: center; justify-content: center; transition: 0.4s;
+        }
+        .btn-action:hover { background: var(--primary-blue); transform: translateY(-5px); box-shadow: 0 0 20px rgba(0, 98, 255, 0.4); }
+
+        .nav-dock-v2 {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 420px; background: rgba(10, 15, 29, 0.95);
+            backdrop-filter: blur(30px); border-radius: 35px; display: flex;
+            justify-content: space-around; padding: 12px; z-index: 2000; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .nav-link-v2 {
+            width: 60px; height: 60px; border-radius: 25px; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            color: #64748b; text-decoration: none; transition: 0.3s;
+        }
+        .nav-link-v2.active { background: var(--primary-blue); color: white; }
+
+        /* --- POPUP --- */
+        .leaflet-popup-content-wrapper { background: rgba(15, 23, 42, 0.95); color: white; border-radius: 24px; border: 1px solid var(--accent-cyan); }
+        .marker-pulse { animation: pulse-glow 2s infinite; }
+        @keyframes pulse-glow {
+            0% { filter: drop-shadow(0 0 2px var(--danger-red)); }
+            50% { filter: drop-shadow(0 0 15px var(--danger-red)); }
+            100% { filter: drop-shadow(0 0 2px var(--danger-red)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grid-overlay"></div>
+
+    <div class="map-scanline"></div>
+
+    <div class="ui-overlay">
+        <header class="map-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 p-2 rounded-3 border border-primary border-opacity-25">
+                    <i data-lucide="globe" class="text-primary" size="20"></i>
+                </div>
+                <div>
+                    <h5 class="fw-800 mb-0" style="letter-spacing: -1px;">
+    <span class="text-secondary">GEO</span><span class="text-primary">INTEL</span>
+</h5>
+                    <div class="status-pill-live mt-1">
+                        <span class="spinner-grow spinner-grow-sm"></span> <span id="sync-status">SYNCING SATELLITE</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-end d-none d-md-block font-monospace">
+                <div class="fw-800 text-white" id="liveClock">00:00:00</div>
+                <div class="text-secondary" style="font-size: 9px;">SIGNAL: 98%</div>
+            </div>
+        </header>
+
+        <div class="layer-control">
+            <button class="btn-layer active" id="mode-sat" title="Satellite View"><i data-lucide="layers"></i></button>
+            <button class="btn-layer" id="mode-street" title="Tactical Street"><i data-lucide="map"></i></button>
+            <button class="btn-layer" id="mode-thermal" title="Thermal Heatmap"><i data-lucide="flame"></i></button>
+        </div>
+
+        <div class="map-legend">
+            <div class="text-info font-monospace mb-3" style="font-size: 10px;">LEGEND INDEX</div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--danger-red); width: 10px; height: 10px; border-radius: 2px;"></div> <span style="font-size: 11px; color: #fff;">DARURAT</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--accent-cyan); width: 10px; height: 10px; border-radius: 2px;"></div> <span style="font-size: 11px; color: #fff;">RUTIN</span></div>
+        </div>
+
+        <div class="action-stack">
+            <button class="btn-action" id="smartFocus" title="Re-center Fleet"><i data-lucide="target" size="24"></i></button>
+            <button class="btn-action" id="analyzeData" title="System Analysis"><i data-lucide="activity" size="24"></i></button>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <nav class="nav-dock-v2">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-link-v2">
+            <i data-lucide="command"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">COMMAND</span>
+        </a>
+        <a href="{{ url_for('admin_peta') }}" class="nav-link-v2 active">
+            <i data-lucide="globe"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">GEOINT</span>
+        </a>
+        <a href="{{ url_for('admin_laporan_list') }}" class="nav-link-v2">
+            <i data-lucide="layers"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">ARCHIVE</span>
+        </a>
+        <a href="{{ url_for('login') }}" class="nav-link-v2 text-danger">
+            <i data-lucide="log-out"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">EXIT</span>
+        </a>
+    </nav>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // 1. Clock Logic
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('liveClock').innerText = now.toTimeString().split(' ')[0];
+        }, 1000);
+
+        // 2. Map & Layers Setup
+        var map = L.map('map', { zoomControl: false }).setView([-6.2088, 106.8456], 12);
+
+        const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
+        const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+        const darkLabels = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', { opacity: 0.7 });
+
+        satelliteLayer.addTo(map);
+        darkLabels.addTo(map);
+
+        // 3. Functional Buttons Logic
+        // Layer Switching
+        document.getElementById('mode-sat').onclick = function() {
+            this.classList.add('active');
+            document.getElementById('mode-street').classList.remove('active');
+            map.removeLayer(streetLayer);
+            satelliteLayer.addTo(map);
+            darkLabels.addTo(map);
+        };
+
+        document.getElementById('mode-street').onclick = function() {
+            this.classList.add('active');
+            document.getElementById('mode-sat').classList.remove('active');
+            map.removeLayer(satelliteLayer);
+            map.removeLayer(darkLabels);
+            streetLayer.addTo(map);
+        };
+
+        // Thermal Simulation
+        document.getElementById('mode-thermal').onclick = function() {
+            const mapEl = document.getElementById('map');
+            this.classList.toggle('active');
+            if(this.classList.contains('active')) {
+                mapEl.style.filter = "brightness(0.8) contrast(1.2) hue-rotate(170deg) saturate(2)";
+                document.getElementById('sync-status').innerText = "THERMAL_SCAN_ACTIVE";
+            } else {
+                mapEl.style.filter = "brightness(0.8) contrast(1.2)";
+                document.getElementById('sync-status').innerText = "SIGNAL_LOCKED_SATELLITE";
+            }
+        };
+
+        // Data Analysis Quick-Alert
+        document.getElementById('analyzeData').onclick = function() {
+            const count = reports.length;
+            const active = reports.filter(r => r.status === 'pending').length;
+            alert(`[GEO-INTEL REPORT]\nTotal Signals Detected: ${count}\nActive Threats: ${active}\nScanning Sector: Jakarta Metro`);
+        };
+
+        // 4. Data Rendering (Reports)
+        const reports = {{ reports_json | safe }};
+        const allBounds = [];
+
+        reports.forEach(report => {
+            if(report.latitude && report.longitude) {
+                const latLng = [report.latitude, report.longitude];
+                allBounds.push(latLng);
+                const isDarurat = report.kategori === 'Darurat';
+
+                const marker = L.circleMarker(latLng, {
+                    radius: isDarurat ? 12 : 8,
+                    fillColor: isDarurat ? '#ff3e3e' : '#00f2ff',
+                    color: "#fff",
+                    weight: 2,
+                    fillOpacity: 1,
+                    className: isDarurat ? 'marker-pulse' : ''
+                }).addTo(map);
+
+                marker.bindPopup(`
+                    <div style="min-width: 220px; font-family: 'Plus Jakarta Sans';">
+                        <div style="font-size: 10px; color: var(--accent-cyan); font-family: 'JetBrains Mono'; border-bottom: 1px solid #333; margin-bottom: 10px; padding-bottom: 5px;">
+                            ID: #SEC-${report.id}
+                        </div>
+                        <h6 style="font-weight: 800; color: #fff;">${report.judul_laporan}</h6>
+                        <p style="font-size: 11px; color: #ccc; margin-bottom: 15px;">Status: <b>${report.status.toUpperCase()}</b></p>
+                        <a href="https://www.google.com/maps?q=${report.latitude},${report.longitude}" target="_blank" class="btn-navigasi">
+                            <i data-lucide="navigation" size="14"></i> GOOGLE MAPS
+                        </a>
+                    </div>
+                `);
+            }
+        });
+
+        // Smart Focus Function
+        document.getElementById('smartFocus').onclick = function() {
+            if(allBounds.length > 0) map.fitBounds(allBounds, { padding: [100, 100] });
+        };
+
+        if (allBounds.length > 0) map.fitBounds(allBounds, { padding: [120, 120] });
+    </script>
+</body>
+</html>

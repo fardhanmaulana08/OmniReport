@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniAdmin V2 - Cyber Command</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #0062ff;
+            --accent-cyan: #00f2ff;
+            --deep-navy: #020617;
+            --glass-card: rgba(15, 23, 42, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --danger-red: #ff3e3e;
+            --success-green: #00ffaa;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--deep-navy);
+            color: #e2e8f0;
+            padding-bottom: 140px;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(0, 98, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 255, 0.05) 0%, transparent 40%);
+        }
+
+        /* --- HYPER-CYBER BACKGROUND --- */
+        .grid-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px; z-index: -1; pointer-events: none;
+        }
+
+        /* --- HEADER & USER PROFILE --- */
+        .admin-header {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(25px);
+            padding: 40px 20px 80px;
+            border-bottom: 1px solid var(--glass-border);
+            border-radius: 0 0 40px 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .avatar-glow {
+            position: relative; padding: 3px;
+            background: linear-gradient(45deg, var(--primary-blue), var(--accent-cyan));
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 98, 255, 0.4);
+        }
+
+        .search-container-v2 {
+            position: relative; margin-top: -30px; z-index: 10;
+        }
+        .search-bar {
+            background: rgba(30, 41, 59, 0.7) !important;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border) !important;
+            border-radius: 24px !important;
+            padding: 20px 25px 20px 65px !important;
+            color: white !important; font-weight: 600;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        /* --- METRICS CARDS (GLASS-MORPHISM 3D) --- */
+        .metric-card-v2 {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            border: 1px solid var(--glass-border);
+            border-radius: 30px; padding: 25px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 100%;
+        }
+        .metric-card-v2:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 20px 40px rgba(0, 242, 255, 0.1);
+        }
+
+        /* --- FEED TICKETS (NEUMORPHIC-GLASS) --- */
+        .ticket-item-v2 {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px; padding: 30px;
+            margin-bottom: 25px; position: relative;
+            overflow: hidden;
+        }
+        .ticket-item-v2::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--primary-blue);
+        }
+        .ticket-item-v2.darurat::before { background: var(--danger-red); }
+
+        .image-container-v2 {
+            border-radius: 25px; overflow: hidden;
+            border: 1px solid var(--glass-border);
+            margin: 20px 0; position: relative;
+        }
+        .image-badge {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+            padding: 5px 12px; border-radius: 10px; font-size: 10px;
+        }
+
+        /* --- FLOATING NAVIGATION DOCK --- */
+        .nav-dock-v2 {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 420px;
+            background: rgba(10, 15, 29, 0.8); backdrop-filter: blur(30px);
+            border-radius: 35px; display: flex; justify-content: space-around;
+            padding: 12px; z-index: 2000; border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        }
+        .nav-link-v2 {
+            width: 60px; height: 60px; border-radius: 25px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #64748b; text-decoration: none; transition: 0.3s;
+        }
+        .nav-link-v2.active {
+            background: var(--primary-blue); color: white;
+            box-shadow: 0 10px 20px rgba(0, 98, 255, 0.4);
+        }
+
+        /* --- BUTTONS --- */
+        .btn-action-v2 {
+            background: linear-gradient(135deg, var(--primary-blue), #004bb3);
+            border: none; border-radius: 20px; padding: 15px;
+            font-weight: 800; font-family: 'JetBrains Mono';
+            letter-spacing: 1px; color: white; transition: 0.3s;
+        }
+        .btn-action-v2:hover {
+            box-shadow: 0 0 25px rgba(0, 98, 255, 0.5); transform: translateY(-2px);
+        }
+
+        .pulse-live {
+            width: 8px; height: 8px; background: var(--success-green);
+            border-radius: 50%; box-shadow: 0 0 10px var(--success-green);
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        #searchInput {
+    background-color: rgba(255, 255, 255, 0.05); /* Latar sangat gelap */
+    color: white; /* Warna teks saat mengetik */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+}
+
+/* Mengubah warna tulisan "SEARCH..." (placeholder) */
+#searchInput::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Warna saat kolom diklik (focus) */
+#searchInput:focus {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+    outline: none;
+}
+    </style>
+</head>
+<body>
+
+    <div class="grid-overlay"></div>
+
+    <header class="admin-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-glow">
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=020617&color=00f2ff" class="rounded-circle" width="55">
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-800" style="letter-spacing: -1px;">COMMANDER<span class="text-primary">01</span></h4>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="pulse-live"></div>
+                            <span class="font-monospace text-secondary" style="font-size: 10px;">SECURE ENCRYPTED SESSION</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="metric-card-v2 animate__animated animate__fadeInLeft">
+                        <div class="text-secondary small font-monospace mb-1">TOTAL REPORTS</div>
+                        <h2 class="fw-800 mb-0 font-monospace">{{ pending_count + completed_count }}</h2>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="metric-card-v2 animate__animated animate__fadeInRight" style="background: rgba(255, 62, 62, 0.05);">
+                        <div class="text-danger small font-monospace mb-1">ACTIVE ALERTS</div>
+                        <h2 class="fw-800 mb-0 font-monospace text-danger">{{ pending_count }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="search-container-v2">
+            <i data-lucide="search" class="position-absolute" style="left: 25px; top: 22px; color: var(--accent-cyan);"></i>
+            <input type="text" id="searchInput" class="form-control search-bar" placeholder="SEARCH...">
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-5 mb-4 px-2">
+            <div>
+                <span class="text-secondary font-monospace" style="font-size: 11px;">DATA STREAM</span>
+                <h5 class="fw-800 mb-0">LIVE FEED</h5>
+            </div>
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 font-monospace" style="font-size: 10px;">REFRESH SYNC</button>
+        </div>
+
+        <div id="ticketFeed">
+            {% if reports %}
+                {% for report in reports %}
+                <div class="ticket-item-v2 animate__animated animate__fadeInUp {% if report.kategori == 'Darurat' %}darurat{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="badge {% if report.kategori == 'Darurat' %}bg-danger{% else %}bg-primary{% endif %} bg-opacity-10 {% if report.kategori == 'Darurat' %}text-danger{% else %}text-primary{% endif %} rounded-pill px-3 py-2 fw-800" style="font-size: 10px; letter-spacing: 1px;">
+                                {{ report.kategori | upper }}
+                            </span>
+                            <span class="font-monospace text-secondary" style="font-size: 11px;">#LOG{{ report.id }}</span>
+                        </div>
+                    </div>
+
+                    <h4 class="fw-800 text-white mb-2">{{ report.judul_laporan }}</h4>
+                    <p class="text-secondary" style="font-size: 14px; line-height: 1.6;">{{ report.deskripsi }}</p>
+
+                    {% if report.foto %}
+                    <div class="image-container-v2">
+                        <img src="{{ url_for('static', filename='uploads/' + report.foto) }}" class="w-100" style="max-height: 300px; object-fit: cover;">
+                        <div class="image-badge font-monospace">ENC VISUAL DATA.JPG</div>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <div class="d-flex align-items-center gap-2 text-secondary">
+                            <i data-lucide="clock" size="14"></i>
+                            <span class="font-monospace" style="font-size: 11px;">{{ report.created_at.strftime('%H:%M • %d/%m/%y') }}</span>
+                        </div>
+<div class="d-flex gap-2">
+    <a href="https://wa.me/62{{ report.whatsapp }}" target="_blank" class="btn btn-sm btn-outline-light rounded-3">
+        <i data-lucide="message-circle" size="16"></i> CHAT
+    </a>
+
+    <a href="https://www.google.com/maps?q={{ report.latitude }},{{ report.longitude }}" target="_blank" class="btn btn-sm btn-outline-light rounded-3">
+        <i data-lucide="map-pin" size="16"></i>
+    </a>
+
+    {% if report.status != 'completed' %}
+    <button onclick="updateStatus({{ report.id }})" class="btn btn-sm btn-primary px-3 fw-800 rounded-3">
+        RESOLVE
+    </button>
+    {% else %}
+    <button class="btn btn-success bg-opacity-10 text-white border-success border-opacity-25 rounded-4 px-4 fw-800 font-monospace" style="font-size: 11px;">
+    <i data-lucide="shield-check" size="16" class="me-2"></i>CLOSED
+</button>
+    {% endif %}
+</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5 metric-card-v2">
+                    <i data-lucide="database-zap" size="40" class="text-secondary opacity-25 mb-3"></i>
+                    <p class="font-monospace text-secondary mb-0">SYSTEM_IDLE: NO_ACTIVE_DATA</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <nav class="nav-dock-v2">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-link-v2 active">
+            <i data-lucide="command"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">COMMAND</span>
+        </a>
+        <a href="{{ url_for('admin_peta') }}" class="nav-link-v2">
+            <i data-lucide="globe"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">GEOINT</span>
+        </a>
+        <a href="{{ url_for('admin_laporan_list') }}" class="nav-link-v2">
+            <i data-lucide="layers"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">ARCHIVE</span>
+        </a>
+        <a href="{{ url_for('login') }}" class="nav-link-v2 text-danger">
+            <i data-lucide="log-out"></i>
+            <span style="font-size: 8px; margin-top: 4px; font-weight: 800;">EXIT</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Search Filter Animation
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.ticket-item-v2').forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if(text.includes(term)) {
+                    card.style.display = 'block';
+                    card.classList.add('animate__fadeIn');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        async function updateStatus(id) {
+            if(!confirm('CONFIRM_RESOLUTION_AUTHORIZATION?')) return;
+            try {
+                const res = await fetch(`/admin/update-status/${id}`, { method: 'POST' });
+                const data = await res.json();
+                if(data.success) location.reload();
+            } catch (err) {
+                console.error('CRITICAL_SYNC_ERROR');
+            }
+        }
+    </script>
+</body>
+</html>

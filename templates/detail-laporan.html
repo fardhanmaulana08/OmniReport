@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Laporan #8821 - OmniAdmin</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #0062ff;
+            --deep-navy: #050a18;
+            --danger-red: #ef4444;
+            --success-green: #10b981;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f1f5f9;
+            color: var(--deep-navy);
+            padding-bottom: 120px;
+        }
+
+        /* --- MAP HEADER --- */
+        .map-header {
+            height: 350px;
+            background: #e2e8f0;
+            position: relative;
+            border-radius: 0 0 40px 40px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn-back {
+            position: absolute;
+            top: 20px; left: 20px;
+            z-index: 10;
+            background: white;
+            border: none;
+            width: 45px; height: 45px;
+            border-radius: 15px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- CONTENT CARD --- */
+        .detail-wrapper {
+            margin-top: -60px;
+            position: relative;
+            z-index: 10;
+            padding: 0 20px;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: 35px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            border: 1px solid white;
+        }
+
+        .status-tracker {
+            position: relative;
+            padding-left: 30px;
+            border-left: 2px dashed #e2e8f0;
+        }
+        .step {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        .step::before {
+            content: '';
+            position: absolute;
+            left: -37px; top: 0;
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #f1f5f9;
+        }
+        .step.active::before { background: var(--primary-blue); box-shadow: 0 0 0 5px rgba(0, 98, 255, 0.2); }
+
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .photo-item {
+            border-radius: 20px;
+            width: 100%; height: 120px;
+            object-fit: cover;
+        }
+
+        /* --- BOTTOM ACTIONS --- */
+        .action-dock {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 40px 40px 0 0;
+            box-shadow: 0 -15px 35px rgba(0,0,0,0.05);
+            display: flex; gap: 12px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="map-header">
+        <button class="btn-back" onclick="history.back()">
+            <i data-lucide="chevron-left"></i>
+        </button>
+        
+        <div class="h-100 w-100 d-flex align-items-center justify-content-center bg-light text-muted">
+            <div class="text-center">
+                <i data-lucide="map-pin" size="40" class="text-danger animate__animated animate__bounce infinite"></i>
+                <p class="small mt-2 fw-bold">Titik Koordinat: -6.1754, 106.8272</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="detail-wrapper">
+        <div class="detail-card animate__animated animate__fadeInUp">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <span class="badge bg-danger bg-opacity-10 text-danger mb-2 rounded-pill px-3 py-2 fw-800">DARURAT</span>
+                    <h3 class="fw-800 mb-0">Kebakaran Tiang Listrik</h3>
+                </div>
+                <div class="text-end">
+                    <p class="small text-muted mb-0">ID Laporan</p>
+                    <h6 class="fw-800">#OMN-8821</h6>
+                </div>
+            </div>
+
+            <hr class="opacity-50">
+
+            <div class="row mb-4">
+                <div class="col-6">
+                    <p class="small text-muted mb-1">Pelapor</p>
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="https://ui-avatars.com/api/?name=Andi+Pratama" class="rounded-circle" width="24">
+                        <span class="small fw-800">Andi Pratama</span>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <p class="small text-muted mb-1">Waktu Kejadian</p>
+                    <span class="small fw-800">Hari ini, 14:20 WIB</span>
+                </div>
+            </div>
+
+            <h6 class="fw-800 mb-2">Deskripsi Laporan</h6>
+            <p class="text-muted small mb-4">
+                Terdengar suara ledakan kecil di tiang listrik depan Indomaret Merdeka Selatan. Muncul percikan api dan kepulan asap hitam. Warga takut api merambat ke kabel lain.
+            </p>
+
+            <h6 class="fw-800 mb-3">Bukti Foto</h6>
+            <div class="photo-gallery mb-4">
+                <img src="https://images.unsplash.com/photo-1544724569-5f546fa6623d?auto=format&fit=crop&w=300" class="photo-item">
+                <img src="https://images.unsplash.com/photo-1518112391181-9d72b399923a?auto=format&fit=crop&w=300" class="photo-item">
+            </div>
+
+            <h6 class="fw-800 mb-3">Log Penanganan</h6>
+            <div class="status-tracker">
+                <div class="step active">
+                    <h6 class="small fw-800 mb-0">Laporan Diterima</h6>
+                    <p class="small text-muted">Sistem mencatat laporan masuk otomatis.</p>
+                </div>
+                <div class="step">
+                    <h6 class="small fw-800 mb-0 text-muted">Verifikasi Lapangan</h6>
+                    <p class="small text-muted">Menunggu konfirmasi petugas terdekat.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="action-dock">
+        <button class="btn btn-light rounded-4 p-3" style="width: 60px;">
+            <i data-lucide="message-square" class="text-primary"></i>
+        </button>
+        <button class="btn btn-danger flex-grow-1 rounded-4 fw-800 py-3" onclick="escalate()">
+            ESKALASI DARURAT
+        </button>
+        <button class="btn btn-primary flex-grow-1 rounded-4 fw-800 py-3" onclick="resolve()">
+            SELESAIKAN
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        lucide.createIcons();
+
+        function escalate() {
+            alert('Laporan dialihkan ke prioritas tertinggi. Dinas terkait telah diberitahu!');
+        }
+
+        function resolve() {
+            if(confirm('Tandai laporan ini sebagai sudah selesai ditangani?')) {
+                alert('Laporan selesai. Terima kasih atas kerja keras Anda!');
+                window.location.href = 'admin-dashboard.html';
+            }
+        }
+    </script>
+</body>
+</html>

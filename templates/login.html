@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Access - OmniReport Future</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #0062ff;
+            --accent-cyan: #00f2ff;
+            --deep-navy: #020617;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--deep-navy);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- DYNAMIC MESH BACKGROUND --- */
+        .mesh-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; opacity: 0.5;
+        }
+        .mesh-ball {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            animation: move 25s infinite alternate ease-in-out;
+        }
+        .ball-1 { width: 450px; height: 450px; background: rgba(0, 98, 255, 0.25); top: -10%; left: -5%; }
+        .ball-2 { width: 600px; height: 600px; background: rgba(0, 242, 255, 0.12); bottom: -10%; right: -5%; }
+
+        @keyframes move { from { transform: translate(0,0); } to { transform: translate(60px, 120px); } }
+
+        .gov-navbar {
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+            z-index: 1050;
+        }
+
+        .login-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 10;
+        }
+
+        /* --- LOGIN CARD UPGRADE --- */
+        .login-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-cyan));
+            border-radius: 35px 35px 0 0;
+        }
+
+        .login-icon-box {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, var(--primary-blue), #004dc9);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 25px;
+            box-shadow: 0 15px 30px rgba(0, 98, 255, 0.3);
+            color: white;
+            position: relative;
+        }
+
+        .login-icon-box::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 24px;
+            border: 1px solid var(--accent-cyan);
+            animation: ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes ping { 75%, 100% { transform: scale(1.3); opacity: 0; } }
+
+        .form-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 14px 20px;
+            color: white !important;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(0, 98, 255, 0.1);
+            outline: none;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary-blue), #004dc9);
+            border: none;
+            border-radius: 18px;
+            padding: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(0, 98, 255, 0.3);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 98, 255, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* --- DOCK (Sesuai Beranda) --- */
+        .dock-container {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 420px; z-index: 2000;
+        }
+        .dock {
+            background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(25px);
+            padding: 10px 15px; border-radius: 24px;
+            display: flex; justify-content: space-around;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .dock-item {
+            color: #64748b; text-decoration: none;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 8px 12px; border-radius: 16px; transition: 0.3s;
+        }
+        .dock-item.active { color: white; background: rgba(0, 98, 255, 0.15); }
+        .dock-item.active i { color: var(--primary-blue); filter: drop-shadow(0 0 10px var(--primary-blue)); }
+        .dock-item span { font-size: 9px; font-weight: 700; text-transform: uppercase; }
+
+        .alert {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            color: #fb7185;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mesh-container">
+        <div class="mesh-ball ball-1"></div>
+        <div class="mesh-ball ball-2"></div>
+    </div>
+
+    <nav class="gov-navbar">
+        <div class="container d-flex justify-content-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary text-white rounded-3 p-2 shadow-lg" style="background: linear-gradient(135deg, #0062ff, #003db3) !important;">
+                    <i data-lucide="shield-check" size="20"></i>
+                </div>
+                <h6 class="mb-0 fw-800" style="letter-spacing: -1px; font-size: 1.2rem;">OMNI<span class="text-primary">SECURE</span></h6>
+            </div>
+        </div>
+    </nav>
+
+    <main class="login-container">
+        <div class="login-card animate__animated animate__fadeInUp">
+            <div class="text-center mb-4">
+                <div class="login-icon-box">
+                    <i data-lucide="fingerprint" size="32"></i>
+                </div>
+                <h4 class="fw-800 mb-1" style="letter-spacing: -0.5px;">Authorized Only</h4>
+                <p class="small text-secondary fw-500">Silahkan verifikasi enkripsi admin</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert py-3 px-3 mb-4 animate__animated animate__shakeX d-flex align-items-center gap-2">
+                    <i data-lucide="shield-alert" size="18"></i>
+                    <span>{{ message }}</span>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label"><i data-lucide="user-check" size="14"></i> Admin Identifier</label>
+                    <input type="email" name="email" class="form-control" placeholder="admin@omnireport.go.id" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label"><i data-lucide="lock" size="14"></i> Security Key</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 px-1">
+                    <div class="form-check">
+                        <input class="form-check-input bg-transparent border-secondary" type="checkbox" id="remember">
+                        <label class="form-check-label small text-secondary" for="remember">Stay Secured</label>
+                    </div>
+                    <a href="#" class="small text-primary text-decoration-none fw-800" style="font-size: 0.7rem;">RESET KEY</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login w-100 d-flex align-items-center justify-content-center gap-2">
+                    VERIFY ACCESS <i data-lucide="arrow-right" size="18"></i>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <div class="dock-container">
+        <nav class="dock">
+            <a href="{{ url_for('beranda') }}" class="dock-item">
+                <i data-lucide="layout-dashboard" size="20"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ url_for('laporan') }}" class="dock-item">
+                <i data-lucide="plus-circle" size="20"></i>
+                <span>Lapor</span>
+            </a>
+            <a href="{{ url_for('statistik') }}" class="dock-item">
+                <i data-lucide="line-chart" size="20"></i>
+                <span>Data</span>
+            </a>
+            <a href="#" class="dock-item active">
+                <i data-lucide="shield-user" size="20"></i>
+                <span>Admin</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Simulating Auth Loading
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const btn = this.querySelector('.btn-login');
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> SECURING SESSION...`;
+            btn.style.opacity = '0.8';
+        });
+    </script>
+</body>
+</html>

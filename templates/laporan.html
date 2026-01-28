@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buat Laporan - OmniReport</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <style>
+        :root {
+            --primary-blue: #0062ff;
+            --accent-cyan: #00f2ff;
+            --deep-navy: #020617;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--deep-navy);
+            color: white;
+            padding-bottom: 120px;
+            overflow-x: hidden;
+        }
+
+        /* --- DYNAMIC MESH BACKGROUND --- */
+        .mesh-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; opacity: 0.5;
+        }
+        .mesh-ball {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            animation: move 25s infinite alternate ease-in-out;
+        }
+        .ball-1 { width: 400px; height: 400px; background: rgba(0, 98, 255, 0.2); top: -10%; left: -5%; }
+        .ball-2 { width: 500px; height: 500px; background: rgba(0, 242, 255, 0.1); bottom: -10%; right: -5%; }
+
+        @keyframes move { from { transform: translate(0,0); } to { transform: translate(40px, 80px); } }
+
+        .gov-navbar {
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+            z-index: 1050;
+        }
+
+        .page-header {
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            padding: 100px 0 140px;
+            text-align: center;
+            border-radius: 0 0 50px 50px;
+            margin-top: -85px;
+        }
+
+        .header-title {
+            font-weight: 800;
+            font-size: 2.2rem;
+            letter-spacing: -1.5px;
+            background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.5) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .content-wrapper {
+            margin-top: -80px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .report-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(25px);
+            border-radius: 32px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+
+        /* --- CATEGORY SELECTOR --- */
+        .category-scroll {
+            display: flex; gap: 10px; overflow-x: auto;
+            padding: 10px 0 25px;
+            scrollbar-width: none;
+        }
+        .category-scroll::-webkit-scrollbar { display: none; }
+
+        .cat-item {
+            flex: 0 0 100px;
+            background: rgba(255,255,255,0.04);
+            padding: 18px 10px;
+            border-radius: 22px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid var(--glass-border);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cat-item i { color: #64748b; margin-bottom: 8px; display: block; }
+        .cat-item span { font-size: 0.7rem; font-weight: 700; color: #94a3b8; }
+
+        .cat-item.selected {
+            background: var(--primary-blue);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 10px 20px rgba(0, 98, 255, 0.3);
+            transform: translateY(-5px);
+        }
+        .cat-item.selected i, .cat-item.selected span { color: white; }
+
+        /* --- FORM STYLING --- */
+        .form-label {
+            font-weight: 700; font-size: 0.75rem; color: #64748b;
+            margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .form-control {
+            border-radius: 16px;
+            padding: 16px 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: #FFFFFF !important;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(0, 98, 255, 0.1);
+            outline: none;
+        }
+
+        /* --- MAP & PHOTO --- */
+        .map-wrapper {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 15px;
+        }
+
+        #map { height: 240px; }
+
+        .btn-locate {
+            position: absolute; bottom: 15px; right: 15px; z-index: 1000;
+            background: white; color: var(--deep-navy); border: none;
+            width: 42px; height: 42px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        .photo-upload {
+            border: 2px dashed var(--glass-border); border-radius: 24px;
+            padding: 40px; text-align: center; background: rgba(255,255,255,0.02);
+            cursor: pointer; transition: 0.3s;
+        }
+        .photo-upload:hover { border-color: var(--primary-blue); background: rgba(0,98,255,0.05); }
+
+        .btn-send {
+            background: linear-gradient(135deg, var(--primary-blue), #004dc9);
+            color: white; border: none; font-size: 1rem;
+            padding: 20px; border-radius: 22px; font-weight: 800;
+            width: 100%; margin-top: 30px; transition: 0.4s;
+            box-shadow: 0 15px 30px rgba(0, 98, 255, 0.3);
+        }
+
+        /* --- DOCK --- */
+        .dock-container {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 420px; z-index: 2000;
+        }
+        .dock {
+            background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(25px);
+            padding: 10px 15px; border-radius: 24px;
+            display: flex; justify-content: space-around;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .dock-item {
+            color: #64748b; text-decoration: none;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 8px 12px; border-radius: 16px; transition: 0.3s;
+        }
+        .dock-item.active { color: white; background: rgba(0, 98, 255, 0.15); }
+        .dock-item.active i { color: var(--primary-blue); filter: drop-shadow(0 0 10px var(--primary-blue)); }
+        .dock-item span { font-size: 9px; font-weight: 700; text-transform: uppercase; }
+
+        /* Modal Custom */
+        .modal-content {
+            background: var(--deep-navy); border: 1px solid var(--glass-border);
+            border-radius: 30px; backdrop-filter: blur(20px);
+        }
+
+        /* Tambahkan di dalam bagian <style> */
+.form-control.custom-input {
+    color: white !important;
+    background-color: rgba(255, 255, 255, 0.05); /* Latar gelap transparan */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Mengubah warna teks placeholder (tulisan "Apa yang terjadi?") */
+.form-control.custom-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+    </style>
+</head>
+
+<body>
+    <div class="mesh-container">
+        <div class="mesh-ball ball-1"></div>
+        <div class="mesh-ball ball-2"></div>
+    </div>
+
+    <nav class="gov-navbar sticky-top">
+        <div class="container d-flex justify-content-between align-items-center px-4">
+            <div class="d-flex align-items-center gap-3">
+                <a href="{{ url_for('beranda') }}" class="text-white"><i data-lucide="chevron-left"></i></a>
+                <h6 class="mb-0 fw-800" style="letter-spacing: -0.5px;">CREATE <span class="text-primary">REPORT</span></h6>
+            </div>
+
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <div class="container px-4 animate__animated animate__fadeIn">
+            <h2 class="header-title">Suarakan Perubahan</h2>
+            <p class="text-secondary small">Detail yang akurat membantu tim merespon lebih cepat.</p>
+        </div>
+    </header>
+
+    <main class="container content-wrapper px-3">
+        <div class="report-card animate__animated animate__fadeInUp">
+            <form id="reportForm">
+                <input type="hidden" id="selectedKategori" name="kategori" value="Fasilitas">
+                <input type="hidden" id="lat" name="lat">
+                <input type="hidden" id="lng" name="lng">
+
+                <label class="form-label"><i data-lucide="layers" size="16"></i> Kategori Laporan</label>
+                <div class="category-scroll mb-4">
+                    <div class="cat-item selected" data-cat="Fasilitas"><i data-lucide="hard-hat" size="22"></i><span>Infrastruktur</span></div>
+                    <div class="cat-item" style="display:flex; flex-direction:column; align-items:center; gap:5px" data-cat="Penerangan"><i data-lucide="zap" size="22"></i><span>Energi</span></div>
+                    <div class="cat-item" style="display:flex; flex-direction:column; align-items:center; gap:5px" data-cat="Sanitasi"><i data-lucide="droplets" size="22"></i><span>Sanitasi</span></div>
+                    <div class="cat-item" data-cat="Keamanan"><i data-lucide="shield-alert" size="22"></i><span>Ketertiban</span></div>
+                    <div class="cat-item" data-cat="Kesehatan"><i data-lucide="heart-pulse" size="22"></i><span>Kesehatan</span></div>
+                    <div class="cat-item" data-cat="Transportasi"><i data-lucide="bus" size="22"></i><span>Transportasi</span></div>
+                    <div class="cat-item" data-cat="Lingkungan"><i data-lucide="leaf" size="22"></i><span>Lingkungan</span></div>
+                    <div class="cat-item" style="display:flex; flex-direction:column; align-items:center; gap:5px" data-cat="Sosial"><i data-lucide="users" size="22"></i><span>Sosial</span></div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label"><i data-lucide="type" size="16"></i> Subjek Laporan</label>
+                    <input type="text" name="judul" class="form-control custom-input" placeholder="Apa yang terjadi?" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label"><i data-lucide="align-left" size="16"></i> Detail Kronologi</label>
+                    <textarea name="deskripsi" class="form-control custom-input" rows="3" placeholder="Ceritakan kondisi di lokasi secara singkat..." required></textarea>
+                </div>
+
+                <div class="mb-4">
+    <label class="form-label"><i data-lucide="phone" size="16"></i> Nomor WhatsApp</label>
+    <div class="input-group">
+        <span class="input-group-text border-0" style="background: rgba(255,255,255,0.1); color: #94a3b8; border-radius: 16px 0 0 16px; font-weight: 700;">+62</span>
+        <input type="tel" name="whatsapp" class="form-control custom-input" placeholder="8123456789" style="border-radius: 0 16px 16px 0;" required>
+    </div>
+    <div class="form-text text-secondary" style="font-size: 10px;">Nomor ini digunakan tim untuk menghubungi Anda terkait perkembangan laporan.</div>
+</div>
+
+                <label class="form-label"><i data-lucide="map-pin" size="16"></i> Pinpoint Lokasi</label>
+                <div class="map-wrapper">
+                    <div id="map"></div>
+                    <button type="button" class="btn-locate" id="locateBtn"><i data-lucide="crosshair" size="20"></i></button>
+                </div>
+
+                <div class="mb-4 text-center">
+                    <div id="locationAddress" class="badge bg-white bg-opacity-10 py-2 px-3 rounded-pill text-info small">
+                        Mencari koordinat...
+                    </div>
+                </div>
+
+                <label class="form-label"><i data-lucide="image" size="16"></i> Bukti Visual</label>
+                <div class="photo-upload" id="dropzone" onclick="document.getElementById('fileInput').click()">
+                    <div id="upload-placeholder">
+                        <i data-lucide="camera" size="32" class="text-primary mb-2"></i>
+                        <p class="small fw-bold text-secondary mb-0">Ambil atau Pilih Foto</p>
+                    </div>
+                    <img id="preview-img" style="max-width: 100%; border-radius: 18px; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                    <input type="file" id="fileInput" name="foto" hidden accept="image/*">
+                </div>
+
+                <button type="submit" id="btnSubmit" class="btn-send d-flex align-items-center justify-content-center gap-2">
+                    <i data-lucide="send" size="20"></i> SUBMIT LAPORAN
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered px-4">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="animate__animated animate__zoomIn mb-3">
+                        <i data-lucide="check-circle" size="64" class="text-success"></i>
+                    </div>
+                    <h4 class="fw-800 text-white">Laporan Terkirim!</h4>
+                    <p class="text-secondary small">Terima kasih atas kontribusi Anda. Tim kami akan segera meninjau laporan ini.</p>
+                    <button class="btn btn-primary w-100 py-3 rounded-4 fw-bold" onclick="window.location.href='/'">KEMBALI KE BERANDA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dock-container">
+        <nav class="dock">
+            <a href="{{ url_for('beranda') }}" class="dock-item">
+                <i data-lucide="layout-dashboard" size="20"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="#" class="dock-item active">
+                <i data-lucide="plus-circle" size="20"></i>
+                <span>Lapor</span>
+            </a>
+            <a href="{{ url_for('statistik') }}" class="dock-item">
+                <i data-lucide="line-chart" size="20"></i>
+                <span>Data</span>
+            </a>
+            <a href="{{ url_for('login') }}" class="dock-item">
+                <i data-lucide="shield-user" size="20"></i>
+                <span>Admin</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initKategori();
+            initMap();
+            initPreview();
+            initSubmit();
+        });
+
+        function initKategori() {
+            const items = document.querySelectorAll('.cat-item');
+            const input = document.getElementById('selectedKategori');
+            const urlParams = new URLSearchParams(window.location.search);
+            const catParam = urlParams.get('cat');
+
+            items.forEach(item => {
+                if(item.dataset.cat === catParam) {
+                    document.querySelector('.cat-item.selected')?.classList.remove('selected');
+                    item.classList.add('selected');
+                    input.value = item.dataset.cat;
+                    item.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                }
+                item.addEventListener('click', () => {
+                    document.querySelector('.cat-item.selected')?.classList.remove('selected');
+                    item.classList.add('selected');
+                    input.value = item.dataset.cat;
+                });
+            });
+        }
+
+        var map, marker;
+        function initMap() {
+            map = L.map('map', { zoomControl: false }).setView([-6.2000, 106.8166], 15);
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(map);
+            marker = L.marker([-6.2000, 106.8166], { draggable: true }).addTo(map);
+
+            marker.on('dragend', () => updateLoc(marker.getLatLng().lat, marker.getLatLng().lng));
+            map.on('click', (e) => {
+                marker.setLatLng(e.latlng);
+                updateLoc(e.latlng.lat, e.latlng.lng);
+            });
+
+            document.getElementById('locateBtn').addEventListener('click', findMe);
+            findMe();
+        }
+
+        async function updateLoc(lat, lng) {
+            document.getElementById('lat').value = lat;
+            document.getElementById('lng').value = lng;
+            const el = document.getElementById('locationAddress');
+            el.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Menentukan lokasi...`;
+
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                const data = await res.json();
+                el.innerText = data.display_name.split(',').slice(0,3).join(',');
+            } catch {
+                el.innerText = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            }
+        }
+
+        function findMe() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(p => {
+                    const lat = p.coords.latitude, lng = p.coords.longitude;
+                    map.setView([lat, lng], 18);
+                    marker.setLatLng([lat, lng]);
+                    updateLoc(lat, lng);
+                });
+            }
+        }
+
+        function initPreview() {
+            document.getElementById('fileInput').addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = document.getElementById('preview-img');
+                        img.src = e.target.result;
+                        img.style.display = 'block';
+                        document.getElementById('upload-placeholder').style.display = 'none';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function initSubmit() {
+            document.getElementById('reportForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('btnSubmit');
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> MENGIRIM...`;
+
+                try {
+                    const res = await fetch("{{ url_for('submit_laporan') }}", {
+                        method: "POST",
+                        body: new FormData(e.target)
+                    });
+                    const result = await res.json();
+                    if (result.success) {
+                        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                        successModal.show();
+                    } else {
+                        alert("Gagal: " + result.message);
+                        btn.disabled = false;
+                        btn.innerHTML = "SUBMIT LAPORAN";
+                    }
+                } catch {
+                    alert("Masalah koneksi jaringan.");
+                    btn.disabled = false;
+                    btn.innerHTML = "SUBMIT LAPORAN";
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analitik Kota - OmniReport Future</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #0062ff;
+            --accent-cyan: #00f2ff;
+            --deep-navy: #020617;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--deep-navy);
+            color: white;
+            padding-bottom: 120px;
+            overflow-x: hidden;
+        }
+
+        /* --- DYNAMIC MESH BACKGROUND --- */
+        .mesh-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; opacity: 0.5;
+        }
+        .mesh-ball {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            animation: move 25s infinite alternate ease-in-out;
+        }
+        .ball-1 { width: 450px; height: 450px; background: rgba(0, 98, 255, 0.25); top: -10%; left: -5%; }
+        .ball-2 { width: 600px; height: 600px; background: rgba(0, 242, 255, 0.12); bottom: -10%; right: -5%; }
+
+        @keyframes move { from { transform: translate(0,0); } to { transform: translate(60px, 120px); } }
+
+        .gov-navbar {
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+            z-index: 1000;
+        }
+
+        .stats-hero {
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            padding: 100px 0 140px;
+            text-align: center;
+            border-radius: 0 0 50px 50px;
+            margin-top: -85px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .hero-title {
+            font-weight: 800;
+            font-size: 2.5rem;
+            letter-spacing: -2px;
+            background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.4) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- METRICS & CARDS --- */
+        .metrics-wrapper { margin-top: -80px; position: relative; z-index: 10; }
+
+        .card-stat {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 100%;
+        }
+
+        .card-stat:hover { transform: translateY(-10px); border-color: var(--primary-blue); background: rgba(15, 23, 42, 0.9); }
+
+        .icon-box {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .val-big { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -1.5px; display: block; }
+        .label-small { font-size: 0.65rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1.5px; }
+
+        /* --- CHART PANEL --- */
+        .chart-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+        }
+
+        .sector-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 18px;
+            margin-bottom: 12px;
+            transition: 0.3s;
+        }
+
+        .sector-card:hover { background: rgba(255, 255, 255, 0.06); transform: translateX(5px); }
+
+        .custom-progress-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 100px;
+            height: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        /* --- DOCK --- */
+        .dock-container {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 420px; z-index: 2000;
+        }
+        .dock {
+            background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(25px);
+            padding: 10px 15px; border-radius: 24px;
+            display: flex; justify-content: space-around;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .dock-item {
+            color: #64748b; text-decoration: none;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 8px 12px; border-radius: 16px; transition: 0.3s;
+        }
+        .dock-item.active { color: white; background: rgba(0, 98, 255, 0.15); }
+        .dock-item.active i { color: var(--primary-blue); filter: drop-shadow(0 0 10px var(--primary-blue)); }
+        .dock-item span { font-size: 9px; font-weight: 700; text-transform: uppercase; }
+
+        .live-dot {
+            width: 8px; height: 8px; background: #10b981; border-radius: 50%;
+            display: inline-block; box-shadow: 0 0 12px #10b981;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div class="mesh-container">
+        <div class="mesh-ball ball-1"></div>
+        <div class="mesh-ball ball-2"></div>
+    </div>
+
+    <nav class="gov-navbar sticky-top">
+        <div class="container d-flex justify-content-between align-items-center px-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary p-2 rounded-3 shadow-sm" style="background: linear-gradient(135deg, #0062ff, #003db3) !important;">
+                    <i data-lucide="bar-chart-3" class="text-white" size="18"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-800" style="letter-spacing: -0.5px; font-size: 1.1rem;">CITY<span class="text-primary">ANALYTICS</span></h6>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                 <span class="badge bg-dark border border-secondary rounded-pill px-2 py-1" style="font-size: 0.6rem;">
+                    <i data-lucide="refresh-cw" size="10" class="me-1"></i> AUTO-SYNC
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="stats-hero">
+        <div class="container px-4">
+            <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-pill mb-3">
+                <span class="live-dot"></span>
+                <span class="small fw-800" style="font-size: 0.65rem; color: #10b981; letter-spacing: 1px;">REAL-TIME INSIGHTS</span>
+            </div>
+            <h2 class="hero-title animate__animated animate__fadeIn">Metrik Kota</h2>
+            <p class="text-secondary small mx-auto" style="max-width: 280px;">Transparansi data untuk efisiensi pembangunan berkelanjutan.</p>
+        </div>
+    </header>
+
+    <main class="container metrics-wrapper px-3">
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div class="card-stat animate__animated animate__fadeInLeft">
+                    <div class="icon-box" style="background: rgba(0, 98, 255, 0.1); color: var(--primary-blue);">
+                        <i data-lucide="layers" size="20"></i>
+                    </div>
+                    <span class="label-small">Populasi Laporan</span>
+                    <span class="val-big mt-1">{{ total_reports }}</span>
+                    <div class="mt-2 small text-success fw-bold" style="font-size: 0.7rem;">
+                        <i data-lucide="trending-up" size="12"></i> +12% bln ini
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card-stat animate__animated animate__fadeInRight">
+                    <div class="icon-box" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                        <i data-lucide="check-circle-2" size="20"></i>
+                    </div>
+                    <span class="label-small">Kasus Selesai</span>
+                    <span class="val-big mt-1 text-success">
+                        {% set ns = namespace(count=0) %}
+                        {% for s in status_stats %}{% if s.status == 'completed' %}{% set ns.count = s.count %}{% endif %}{% endfor %}
+                        {{ ns.count }}
+                    </span>
+                    <div class="mt-2 small text-secondary fw-bold" style="font-size: 0.7rem;">
+                        Efisiensi: 84.2%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-panel mb-4 animate__animated animate__fadeInUp">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <h6 class="fw-800 mb-1">Distribusi Isu</h6>
+                    <p class="text-secondary mb-0" style="font-size: 0.75rem;">Persentase berdasarkan kategori</p>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-dark rounded-pill px-3 border-secondary" style="font-size: 0.7rem;">Minggu Ini</button>
+                </div>
+            </div>
+            <div style="height: 280px; position: relative;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+                <h6 class="fw-800 mb-0 text-white" style="font-size: 0.85rem; letter-spacing: 0.5px;">PERFORMA SEKTORAL</h6>
+                <a href="#" class="text-primary text-decoration-none fw-bold" style="font-size: 0.7rem;">Lihat Detail</a>
+            </div>
+
+            {% for cat in category_stats %}
+            <div class="sector-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-800 text-white" style="font-size: 0.8rem;">{{ cat.kategori }}</span>
+                    </div>
+                    <span class="badge bg-white bg-opacity-10 text-white rounded-pill" style="font-size: 0.65rem; font-weight: 700;">{{ cat.count }} Lap.</span>
+                </div>
+                <div class="custom-progress-container">
+                    {% set pct = (cat.count / total_reports * 100) if total_reports > 0 else 0 %}
+                    <div class="progress-bar h-100 rounded-pill"
+                         style="width: {{ pct }}%; background: linear-gradient(90deg, var(--primary-blue), var(--accent-cyan)); box-shadow: 0 0 10px rgba(0, 98, 255, 0.4);">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <div class="dock-container">
+        <nav class="dock">
+            <a href="{{ url_for('beranda') }}" class="dock-item">
+                <i data-lucide="layout-dashboard" size="20"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ url_for('laporan') }}" class="dock-item">
+                <i data-lucide="plus-circle" size="20"></i>
+                <span>Lapor</span>
+            </a>
+            <a href="#" class="dock-item active">
+                <i data-lucide="line-chart" size="20"></i>
+                <span>Data</span>
+            </a>
+            <a href="{{ url_for('login') }}" class="dock-item">
+                <i data-lucide="shield-user" size="20"></i>
+                <span>Admin</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Enhanced Chart Config
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+
+        // Gradient for Pie
+        const gBlue = ctx.createLinearGradient(0, 0, 0, 300);
+        gBlue.addColorStop(0, '#0062ff');
+        gBlue.addColorStop(1, '#00f2ff');
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: [{% for cat in category_stats %}"{{ cat.kategori }}",{% endfor %}],
+                datasets: [{
+                    data: [{% for cat in category_stats %}{{ cat.count }},{% endfor %}],
+                    backgroundColor: [gBlue, '#10b981', '#f59e0b', '#8b5cf6', '#f43f5e', '#ec4899'],
+                    borderWidth: 8,
+                    borderColor: 'rgba(15, 23, 42, 0.8)',
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#94a3b8',
+                            usePointStyle: true,
+                            padding: 25,
+                            font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#020617',
+                        titleFont: { size: 14, weight: '800' },
+                        padding: 12,
+                        cornerRadius: 12,
+                        displayColors: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
